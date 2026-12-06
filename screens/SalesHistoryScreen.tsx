@@ -189,8 +189,10 @@ export default function SalesHistoryScreen({ usernameFilter }: Props) {
       setHasMore(res.data.length === PAGE_SIZE);
       setExpanded({});
       setSummaries({});
-    } catch {
-      setError('No se pudo cargar el historial de turnos.');
+    } catch (err: any) {
+      console.error('[SalesHistory] loadShifts error — url:', buildShiftsUrl(selectedStore?.id ?? 0, 0), '| status:', err?.response?.status, '| code:', err?.code, '| msg:', err?.message, '| data:', err?.response?.data);
+      const code = err?.response?.status;
+      setError(code ? `No se pudo cargar el historial de turnos (error ${code}).` : 'No se pudo cargar el historial de turnos.');
     } finally { setLoading(false); }
   }, [selectedStore, usernameFilter, dateFrom, dateTo]);
 

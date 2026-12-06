@@ -192,7 +192,11 @@ export default function POSScreen({ hideStoreSelector = false }: { hideStoreSele
       ]);
       setCategories(catRes.data);
       setStock(stockRes.data.filter(s => s.productActive));
-    } catch { toast('Error al cargar catálogo', 'err'); }
+    } catch (err: any) {
+      console.error('[POS] loadCatalog error — storeId:', storeId, '| status:', err?.response?.status, '| code:', err?.code, '| msg:', err?.message, '| data:', err?.response?.data);
+      const code = err?.response?.status;
+      toast(code ? `Error al cargar catálogo (${code})` : (err?.code === 'ERR_NETWORK' ? 'Error al cargar catálogo (sin conexión)' : 'Error al cargar catálogo'), 'err');
+    }
     finally { setLoading(false); }
   }, [storeId]);
 

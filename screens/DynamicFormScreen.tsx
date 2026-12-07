@@ -1360,8 +1360,10 @@ const DynamicFormScreen = () => {
         onDismiss={() => setDatePickerVisible(false)}
         onConfirm={handleDateConfirm}
         locale="es"
-        date={formData.date ? parseDate(formData.date) : undefined}
-        validRange={{ startDate: undefined, endDate: new Date() }}
+        date={formType === 'bank-deposit'
+          ? (bankDepositDate ? parseDate(bankDepositDate) : undefined)
+          : (formData.date ? parseDate(formData.date) : undefined)}
+        validRange={{ startDate: undefined, endDate: undefined }}
       />
 
       <DatePickerModal

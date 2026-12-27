@@ -181,27 +181,18 @@ const StoresScreen = () => {
                 </View>
 
                 <View style={styles.cardActions}>
-                  {/* Editar */}
-                  <IconButton
-                    icon="pencil"
-                    size={22}
-                    iconColor={COLOR.ink2}
-                    onPress={() => openEdit(store)}
-                  />
-                  {/* Activar / Desactivar */}
-                  <IconButton
-                    icon={store.active ? 'toggle-switch' : 'toggle-switch-off'}
-                    size={22}
-                    iconColor={store.active ? '#168542' : '#b8c0cc'}
-                    onPress={() => handleToggle(store)}
-                  />
-                  {/* Eliminar */}
-                  <IconButton
-                    icon="trash-can"
-                    size={22}
-                    iconColor={COLOR.expense}
-                    onPress={() => handleDelete(store)}
-                  />
+                  <View style={styles.actionItem}>
+                    <IconButton icon="pencil" size={22} iconColor={COLOR.ink2} onPress={() => openEdit(store)} style={{ margin: 0 }} />
+                    <Text style={styles.actionLabel}>Editar</Text>
+                  </View>
+                  <View style={styles.actionItem}>
+                    <IconButton icon={store.active ? 'toggle-switch' : 'toggle-switch-off'} size={22} iconColor={store.active ? '#168542' : '#b8c0cc'} onPress={() => handleToggle(store)} style={{ margin: 0 }} />
+                    <Text style={styles.actionLabel}>{store.active ? 'Desactivar' : 'Activar'}</Text>
+                  </View>
+                  <View style={styles.actionItem}>
+                    <IconButton icon="trash-can" size={22} iconColor={COLOR.expense} onPress={() => handleDelete(store)} style={{ margin: 0 }} />
+                    <Text style={styles.actionLabel}>Eliminar</Text>
+                  </View>
                 </View>
               </View>
             ))
@@ -307,7 +298,9 @@ const styles = StyleSheet.create({
   badgeActive:  { backgroundColor: COLOR.incomeTint },
   badgeInactive:{ backgroundColor: COLOR.expenseTint },
   badgeText:    { fontSize: FONT_SIZE.caption, fontWeight: FONT_WEIGHT.bold as any },
-  cardActions:  { flexDirection: 'row', alignItems: 'center' },
+  cardActions:  { flexDirection: 'row', alignItems: 'flex-start', gap: 4 },
+  actionItem:   { alignItems: 'center', minWidth: 52 },
+  actionLabel:  { fontSize: 9, color: '#888', textAlign: 'center', marginTop: -4, lineHeight: 11 },
   overlay:      { flex: 1, backgroundColor: COLOR.overlay, justifyContent: 'center', alignItems: 'center' },
   modal:        { backgroundColor: COLOR.surface, borderRadius: RADIUS.r4, padding: SPACE.s5, width: '90%', maxWidth: 440 },
   modalTitle:   { fontSize: FONT_SIZE.h1, fontWeight: FONT_WEIGHT.bold as any, color: COLOR.ink, marginBottom: SPACE.s4 },

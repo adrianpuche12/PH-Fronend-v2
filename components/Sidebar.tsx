@@ -84,21 +84,50 @@ const buildUserMenu = (permissions: string[]): MenuItem[] => {
   return items;
 };
 
+// Mapeo de permisos de DB → pantallas del sidebar para KC admins con permisos específicos
+const PERM_TO_SCREENS: Record<string, SidebarScreen[]> = {
+  DASHBOARD:         ['dashboard'],
+  SALES_HISTORY:     ['salesHistory'],
+  INVENTORY:         ['inventory'],
+  INVENTORY_READ:    ['inventory'],
+  INVENTORY_WRITE:   ['inventory'],
+  TRANSACTIONS:      ['operations', 'forms'],
+  SALARY_PAYMENTS:   ['operations', 'forms'],
+  SUPPLIER_PAYMENTS: ['operations', 'forms'],
+  POS:               ['sales'],
+  CATALOG:           ['inventory'],
+};
+
+const buildAdminMenu = (permissions: string[]): MenuItem[] => {
+  // permissions vacío = acceso total (semántica del sistema)
+  if (permissions.length === 0) return MENU_ADMIN;
+
+  const allowedScreens = new Set<SidebarScreen>();
+  permissions.forEach(p => {
+    (PERM_TO_SCREENS[p] ?? []).forEach(s => allowedScreens.add(s));
+  });
+
+  // MENU_ADMIN + ítem de Ventas (POS) para KC admins con permiso POS
+  const POS_ITEM: MenuItem = { key: 'sales', label: 'Ventas', icon: 'cart-outline' };
+  const allItems: MenuItem[] = [...MENU_ADMIN, POS_ITEM];
+  const seen = new Set<SidebarScreen>();
+  return allItems.filter(m => {
+    if (!allowedScreens.has(m.key) || seen.has(m.key)) return false;
+    seen.add(m.key);
+    return true;
+  });
+};
+
 // ─── Sidebar desktop colapsable ───────────────────────────────────────────────
 
 const SidebarDesktop = ({ active, onSelect }: {
   active: SidebarScreen;
   onSelect: (s: SidebarScreen) => void;
 }) => {
-  const { logout, roles, permissions, appUserRole } = useAuth();
+  const { logout, roles, permissions } = useAuth();
   const { sidebarCollapsed, toggleSidebar } = useUIPreferences();
   const isAdmin = roles.includes('admin');
-  const isRestricted = appUserRole === 'SOCIO' || appUserRole === 'CONTADOR';
-  const restrictedScreens: SidebarScreen[] = appUserRole === 'CONTADOR'
-    ? ['users', 'stores', 'inventory', 'dashboard', 'salesHistory']
-    : ['users', 'stores'];
-  const adminMenu = isRestricted ? MENU_ADMIN.filter(m => !restrictedScreens.includes(m.key)) : MENU_ADMIN;
-  const menu = isAdmin ? adminMenu : buildUserMenu(permissions);
+  const menu = isAdmin ? buildAdminMenu(permissions) : buildUserMenu(permissions);
 
   // Animación de ancho
   const animW = useRef(new Animated.Value(
@@ -215,14 +244,9 @@ const SidebarMobile = ({ active, onSelect, visible, onClose }: {
   visible: boolean;
   onClose: () => void;
 }) => {
-  const { logout, roles, permissions, appUserRole, userName } = useAuth();
+  const { logout, roles, permissions, userName } = useAuth();
   const isAdmin = roles.includes('admin');
-  const isRestricted = appUserRole === 'SOCIO' || appUserRole === 'CONTADOR';
-  const restrictedScreens: SidebarScreen[] = appUserRole === 'CONTADOR'
-    ? ['users', 'stores', 'inventory', 'dashboard', 'salesHistory']
-    : ['users', 'stores'];
-  const adminMenu = isRestricted ? MENU_ADMIN.filter(m => !restrictedScreens.includes(m.key)) : MENU_ADMIN;
-  const menu = isAdmin ? adminMenu : buildUserMenu(permissions);
+  const menu = isAdmin ? buildAdminMenu(permissions) : buildUserMenu(permissions);
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>

@@ -273,7 +273,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             `${REACT_APP_API_URL}/api/v2/users/by-username/${encodeURIComponent(userName.toLowerCase())}`,
             { timeout: 15000, signal }
           );
-          appUserRole = profileResp.data?.role ?? null;
+          appUserRole = profileResp.data?.role         ?? null;
+          permissions = profileResp.data?.permissions ?? [];
         } catch {
           // Sin perfil en DB o error de red → acceso total (comportamiento anterior)
         }

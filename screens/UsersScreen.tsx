@@ -54,10 +54,10 @@ const PROFILE_OPTIONS: { value: ProfileType; label: string; icon: string; desc: 
 
 const DEFAULT_PERMISSIONS: Record<ProfileType, string[]> = {
   CAJERO:    ['POS'],
-  ENCARGADO: [],
+  ENCARGADO: ['POS', 'INVENTORY_READ', 'INVENTORY_WRITE', 'SALES_HISTORY', 'DASHBOARD', 'TRANSACTIONS'],
   INVERSOR:  ['DASHBOARD', 'SALES_HISTORY'],
-  SOCIO:     [],
-  CONTADOR:  [],
+  SOCIO:     ['DASHBOARD', 'SALES_HISTORY', 'INVENTORY_READ'],
+  CONTADOR:  ['TRANSACTIONS', 'SALARY_PAYMENTS', 'SUPPLIER_PAYMENTS', 'SALES_HISTORY'],
   ABOGADO:   ['TRANSACTIONS'],
 };
 
@@ -74,20 +74,23 @@ const ROLE_COLOR: Record<string, string> = {
 const statusLabel = (s: string) => s === 'ACTIVE' ? 'Activo' : 'Suspendido';
 const statusColor = (s: string) => s === 'ACTIVE' ? '#168542' : '#d32121';
 
-const ALL_PERMISSIONS: { key: string; label: string; icon: string }[] = [
-  { key: 'POS',               label: 'Punto de venta',            icon: 'cash-register' },
-  { key: 'INVENTORY',         label: 'Inventario y stock',        icon: 'package-variant-closed' },
-  { key: 'SALES_HISTORY',     label: 'Historial de ventas',       icon: 'receipt-text-outline' },
-  { key: 'DASHBOARD',         label: 'Dashboard y estadísticas',  icon: 'view-dashboard-outline' },
-  { key: 'TRANSACTIONS',      label: 'Transacciones y depósitos', icon: 'bank-transfer' },
-  { key: 'SALARY_PAYMENTS',   label: 'Pagos de salarios',         icon: 'account-cash-outline' },
-  { key: 'SUPPLIER_PAYMENTS', label: 'Pagos a proveedores',       icon: 'truck-delivery-outline' },
-  { key: 'CATALOG',           label: 'Catálogo de productos',     icon: 'food-outline' },
+const ALL_PERMISSIONS: { key: string; label: string; desc: string; icon: string }[] = [
+  { key: 'POS',               label: 'Punto de venta',              desc: 'Abrir y cerrar turnos, registrar ventas',              icon: 'cash-register' },
+  { key: 'INVENTORY_READ',    label: 'Ver inventario (solo lectura)',desc: 'Consultar stock y movimientos, sin poder modificarlos', icon: 'package-variant-closed' },
+  { key: 'INVENTORY_WRITE',   label: 'Modificar inventario',        desc: 'Ajustar stock, ingresar y editar productos',           icon: 'package-variant-remove' },
+  { key: 'SALES_HISTORY',     label: 'Historial de ventas',         desc: 'Consultar turnos y ventas pasadas de los locales',     icon: 'receipt-text-outline' },
+  { key: 'DASHBOARD',         label: 'Dashboard y estadísticas',    desc: 'Ver resumen de ingresos, egresos y balance general',   icon: 'view-dashboard-outline' },
+  { key: 'TRANSACTIONS',      label: 'Transacciones y depósitos',   desc: 'Gestionar operaciones, depósitos bancarios y gastos',  icon: 'bank-transfer' },
+  { key: 'SALARY_PAYMENTS',   label: 'Pagos de salarios',           desc: 'Registrar y consultar pagos a empleados',             icon: 'account-cash-outline' },
+  { key: 'SUPPLIER_PAYMENTS', label: 'Pagos a proveedores',         desc: 'Registrar y consultar pagos a proveedores',           icon: 'truck-delivery-outline' },
+  { key: 'CATALOG',           label: 'Catálogo de productos',       desc: 'Gestionar productos y categorías del menú',           icon: 'food-outline' },
 ];
 
 // Nombre corto de cada permiso para mostrar en las cards de perfil
 const PERM_SHORT: Record<string, string> = {
   POS:               'POS',
+  INVENTORY_READ:    'Ver inventario',
+  INVENTORY_WRITE:   'Modificar inventario',
   INVENTORY:         'Inventario',
   SALES_HISTORY:     'Historial',
   DASHBOARD:         'Dashboard',
@@ -406,19 +409,35 @@ export default function UsersScreen() {
                   </View>
                 </View>
                 <View style={[styles.cell, styles.cellActions]}>
-                  {user.status === 'ACTIVE'
-                    ? <IconButton icon="pause-circle" size={20} iconColor={COLOR.warn} onPress={() => handleSuspend(user)} style={{ margin: 0 }} />
-                    : <IconButton icon="play-circle" size={20} iconColor={COLOR.income} onPress={() => handleActivate(user)} style={{ margin: 0 }} />
-                  }
-                  {!isExternal(user.role as ProfileType) && (
-                    <IconButton icon="store-edit" size={20} iconColor={COLOR.info} onPress={() => { setReassignModal(user); setReassignStoreId(String(user.storeId)); }} style={{ margin: 0 }} />
+                  <View style={styles.actionItem}>
+                    {user.status === 'ACTIVE'
+                      ? <IconButton icon="pause-circle" size={20} iconColor={COLOR.warn} onPress={() => handleSuspend(user)} style={{ margin: 0 }} />
+                      : <IconButton icon="play-circle" size={20} iconColor={COLOR.income} onPress={() => handleActivate(user)} style={{ margin: 0 }} />}
+                    <Text style={styles.actionLabel}>{user.status === 'ACTIVE' ? 'Suspender' : 'Activar'}</Text>
+                  </View>
+                  <View style={styles.actionItem}>
+                    <IconButton icon="shield-edit" size={20} iconColor={COLOR.brand} onPress={() => { setPermissionsModal(user); setEditPerms(user.permissions ?? []); setPermsError(''); }} style={{ margin: 0 }} />
+                    <Text style={styles.actionLabel}>Permisos</Text>
+                  </View>
+                  {!isExternal(user.role as ProfileType) ? (
+                    <View style={styles.actionItem}>
+                      <IconButton icon="store-edit" size={20} iconColor={COLOR.info} onPress={() => { setReassignModal(user); setReassignStoreId(String(user.storeId)); }} style={{ margin: 0 }} />
+                      <Text style={styles.actionLabel}>Local</Text>
+                    </View>
+                  ) : (
+                    <View style={styles.actionItem}>
+                      <IconButton icon="map-marker-multiple" size={20} iconColor={COLOR.info} onPress={() => { setStoreAccessModal(user); setEditStoreIds(user.storeIds ?? []); setStoreAccessError(''); }} style={{ margin: 0 }} />
+                      <Text style={styles.actionLabel}>Locales</Text>
+                    </View>
                   )}
-                  <IconButton icon="shield-edit" size={20} iconColor={COLOR.brand} onPress={() => { setPermissionsModal(user); setEditPerms(user.permissions ?? []); setPermsError(''); }} style={{ margin: 0 }} />
-                  {isExternal(user.role as ProfileType) && (
-                    <IconButton icon="map-marker-multiple" size={20} iconColor={COLOR.info} onPress={() => { setStoreAccessModal(user); setEditStoreIds(user.storeIds ?? []); setStoreAccessError(''); }} style={{ margin: 0 }} />
-                  )}
-                  <IconButton icon="lock-reset" size={20} iconColor={COLOR.ink2} onPress={() => { setResetModal(user); setNewPassword(''); }} style={{ margin: 0 }} />
-                  <IconButton icon="delete" size={20} iconColor={COLOR.expense} onPress={() => handleDelete(user)} style={{ margin: 0 }} />
+                  <View style={styles.actionItem}>
+                    <IconButton icon="lock-reset" size={20} iconColor={COLOR.ink2} onPress={() => { setResetModal(user); setNewPassword(''); }} style={{ margin: 0 }} />
+                    <Text style={styles.actionLabel}>Clave</Text>
+                  </View>
+                  <View style={styles.actionItem}>
+                    <IconButton icon="delete" size={20} iconColor={COLOR.expense} onPress={() => handleDelete(user)} style={{ margin: 0 }} />
+                    <Text style={styles.actionLabel}>Eliminar</Text>
+                  </View>
                 </View>
               </View>
             ) : (
@@ -446,19 +465,35 @@ export default function UsersScreen() {
                 </View>
                 {/* Fila 2: acciones */}
                 <View style={styles.mobileCardActions}>
-                  {user.status === 'ACTIVE'
-                    ? <IconButton icon="pause-circle" size={22} iconColor={COLOR.warn} onPress={() => handleSuspend(user)} style={{ margin: 0 }} />
-                    : <IconButton icon="play-circle" size={22} iconColor={COLOR.income} onPress={() => handleActivate(user)} style={{ margin: 0 }} />
-                  }
-                  {!isExternal(user.role as ProfileType) && (
-                    <IconButton icon="store-edit" size={22} iconColor={COLOR.info} onPress={() => { setReassignModal(user); setReassignStoreId(String(user.storeId)); }} style={{ margin: 0 }} />
+                  <View style={styles.actionItem}>
+                    {user.status === 'ACTIVE'
+                      ? <IconButton icon="pause-circle" size={22} iconColor={COLOR.warn} onPress={() => handleSuspend(user)} style={{ margin: 0 }} />
+                      : <IconButton icon="play-circle" size={22} iconColor={COLOR.income} onPress={() => handleActivate(user)} style={{ margin: 0 }} />}
+                    <Text style={styles.actionLabel}>{user.status === 'ACTIVE' ? 'Suspender' : 'Activar'}</Text>
+                  </View>
+                  <View style={styles.actionItem}>
+                    <IconButton icon="shield-edit" size={22} iconColor={COLOR.brand} onPress={() => { setPermissionsModal(user); setEditPerms(user.permissions ?? []); setPermsError(''); }} style={{ margin: 0 }} />
+                    <Text style={styles.actionLabel}>Permisos</Text>
+                  </View>
+                  {!isExternal(user.role as ProfileType) ? (
+                    <View style={styles.actionItem}>
+                      <IconButton icon="store-edit" size={22} iconColor={COLOR.info} onPress={() => { setReassignModal(user); setReassignStoreId(String(user.storeId)); }} style={{ margin: 0 }} />
+                      <Text style={styles.actionLabel}>Local</Text>
+                    </View>
+                  ) : (
+                    <View style={styles.actionItem}>
+                      <IconButton icon="map-marker-multiple" size={22} iconColor={COLOR.info} onPress={() => { setStoreAccessModal(user); setEditStoreIds(user.storeIds ?? []); setStoreAccessError(''); }} style={{ margin: 0 }} />
+                      <Text style={styles.actionLabel}>Locales</Text>
+                    </View>
                   )}
-                  <IconButton icon="shield-edit" size={22} iconColor={COLOR.brand} onPress={() => { setPermissionsModal(user); setEditPerms(user.permissions ?? []); setPermsError(''); }} style={{ margin: 0 }} />
-                  {isExternal(user.role as ProfileType) && (
-                    <IconButton icon="map-marker-multiple" size={22} iconColor={COLOR.info} onPress={() => { setStoreAccessModal(user); setEditStoreIds(user.storeIds ?? []); setStoreAccessError(''); }} style={{ margin: 0 }} />
-                  )}
-                  <IconButton icon="lock-reset" size={22} iconColor={COLOR.ink2} onPress={() => { setResetModal(user); setNewPassword(''); }} style={{ margin: 0 }} />
-                  <IconButton icon="delete" size={22} iconColor={COLOR.expense} onPress={() => handleDelete(user)} style={{ margin: 0 }} />
+                  <View style={styles.actionItem}>
+                    <IconButton icon="lock-reset" size={22} iconColor={COLOR.ink2} onPress={() => { setResetModal(user); setNewPassword(''); }} style={{ margin: 0 }} />
+                    <Text style={styles.actionLabel}>Clave</Text>
+                  </View>
+                  <View style={styles.actionItem}>
+                    <IconButton icon="delete" size={22} iconColor={COLOR.expense} onPress={() => handleDelete(user)} style={{ margin: 0 }} />
+                    <Text style={styles.actionLabel}>Eliminar</Text>
+                  </View>
                 </View>
               </View>
             )
@@ -705,41 +740,73 @@ export default function UsersScreen() {
       {/* ── Modal permisos ── */}
       <Modal visible={!!permissionsModal} transparent animationType="fade" onRequestClose={() => { setPermissionsModal(null); setPermsError(''); }}>
         <View style={styles.overlay}>
-          <View style={[styles.modal, { maxWidth: 420 }]}>
-            <Text style={styles.modalTitle}>Permisos de acceso</Text>
-            <Text style={styles.modalSub}>{permissionsModal?.fullName} · {ROLE_LABEL[permissionsModal?.role ?? ''] ?? permissionsModal?.role}</Text>
+          <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
+            <View style={[styles.modal, { maxWidth: 460, alignSelf: 'center', width: '100%' }]}>
+              <Text style={styles.modalTitle}>Permisos de acceso</Text>
+              <Text style={styles.modalSub}>{permissionsModal?.fullName} · {ROLE_LABEL[permissionsModal?.role ?? ''] ?? permissionsModal?.role}</Text>
 
-            {ALL_PERMISSIONS.map(p => {
-              const enabled = editPerms.includes(p.key);
-              return (
-                <TouchableOpacity
-                  key={p.key}
-                  style={styles.permRow}
-                  onPress={() => setEditPerms(prev =>
-                    enabled ? prev.filter(k => k !== p.key) : [...prev, p.key]
-                  )}
-                  activeOpacity={0.7}
-                >
-                  <MaterialCommunityIcons name={p.icon as any} size={20} color={enabled ? COLOR.brand : COLOR.inkMute} style={{ width: 28 }} />
-                  <Text style={[styles.permLabel, enabled && styles.permLabelActive]}>{p.label}</Text>
-                  <View style={[styles.permToggle, enabled && styles.permToggleOn]}>
-                    <View style={[styles.permThumb, enabled && styles.permThumbOn]} />
-                  </View>
-                </TouchableOpacity>
-              );
-            })}
+              {/* Badge: acceso total cuando permissions vacío */}
+              {editPerms.length === 0 && (
+                <View style={styles.permAccessTotalBadge}>
+                  <MaterialCommunityIcons name="shield-check" size={16} color={COLOR.brand} />
+                  <Text style={styles.permAccessTotalText}>Acceso total (sin restricciones)</Text>
+                </View>
+              )}
 
-            {!!permsError && (
-              <View style={styles.modalErrorBanner}>
-                <MaterialCommunityIcons name="alert-circle-outline" size={18} color={COLOR.expense} />
-                <Text style={styles.modalErrorText}>{permsError}</Text>
+              <Text style={styles.permSectionNote}>
+                Activá los módulos a los que este usuario puede acceder. Si dejás todo desactivado, el usuario tendrá acceso completo al sistema.
+              </Text>
+
+              {ALL_PERMISSIONS.map(p => {
+                const enabled = editPerms.includes(p.key);
+                const togglePerm = () => {
+                  if (enabled) {
+                    // Si se desactiva INVENTORY_WRITE, también desactivar INVENTORY_READ
+                    if (p.key === 'INVENTORY_WRITE') {
+                      setEditPerms(prev => prev.filter(k => k !== 'INVENTORY_WRITE' && k !== 'INVENTORY_READ'));
+                    } else {
+                      setEditPerms(prev => prev.filter(k => k !== p.key));
+                    }
+                  } else {
+                    // Si se activa INVENTORY_WRITE, también activar INVENTORY_READ
+                    if (p.key === 'INVENTORY_WRITE') {
+                      setEditPerms(prev => Array.from(new Set([...prev, 'INVENTORY_READ', 'INVENTORY_WRITE'])));
+                    } else {
+                      setEditPerms(prev => [...prev, p.key]);
+                    }
+                  }
+                };
+                return (
+                  <TouchableOpacity
+                    key={p.key}
+                    style={[styles.permRow, enabled && styles.permRowActive]}
+                    onPress={togglePerm}
+                    activeOpacity={0.7}
+                  >
+                    <MaterialCommunityIcons name={p.icon as any} size={20} color={enabled ? COLOR.brand : COLOR.inkMute} style={{ width: 28 }} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.permLabel, enabled && styles.permLabelActive]}>{p.label}</Text>
+                      <Text style={styles.permDesc}>{p.desc}</Text>
+                    </View>
+                    <View style={[styles.permToggle, enabled && styles.permToggleOn]}>
+                      <View style={[styles.permThumb, enabled && styles.permThumbOn]} />
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+
+              {!!permsError && (
+                <View style={styles.modalErrorBanner}>
+                  <MaterialCommunityIcons name="alert-circle-outline" size={18} color={COLOR.expense} />
+                  <Text style={styles.modalErrorText}>{permsError}</Text>
+                </View>
+              )}
+              <View style={styles.modalActions}>
+                <Button mode="outlined" onPress={() => { setPermissionsModal(null); setPermsError(''); }} style={{ flex: 1 }}>Cancelar</Button>
+                <Button mode="contained" onPress={handlePermissionsSave} loading={savingPerms} buttonColor={COLOR.brand} textColor={COLOR.inkOnBrand} style={{ flex: 1 }}>Guardar</Button>
               </View>
-            )}
-            <View style={styles.modalActions}>
-              <Button mode="outlined" onPress={() => { setPermissionsModal(null); setPermsError(''); }} style={{ flex: 1 }}>Cancelar</Button>
-              <Button mode="contained" onPress={handlePermissionsSave} loading={savingPerms} buttonColor={COLOR.brand} textColor={COLOR.inkOnBrand} style={{ flex: 1 }}>Guardar</Button>
             </View>
-          </View>
+          </ScrollView>
         </View>
       </Modal>
 
@@ -820,7 +887,9 @@ const styles = StyleSheet.create({
   cellRole:       { width: 100 },
   cellStore:      { width: 100 },
   cellStatus:     { width: 100 },
-  cellActions:    { flexDirection: 'row', alignItems: 'center', width: 200 },
+  cellActions:    { flexDirection: 'row', alignItems: 'flex-start', width: 240 },
+  actionItem:     { alignItems: 'center', minWidth: 44 },
+  actionLabel:    { fontSize: 9, color: COLOR.inkMute, textAlign: 'center', marginTop: -4, lineHeight: 11 },
   colHeader:      { fontSize: FONT_SIZE.caption, fontWeight: FONT_WEIGHT.bold as any, color: COLOR.inkMute } as any,
 
   userName:       { fontSize: FONT_SIZE.label, fontWeight: FONT_WEIGHT.bold as any, color: COLOR.ink },
@@ -866,13 +935,18 @@ const styles = StyleSheet.create({
 
   mobileCard:       { backgroundColor: COLOR.surface, borderBottomWidth: 1, borderBottomColor: COLOR.border, paddingHorizontal: SPACE.s4, paddingVertical: SPACE.s3, gap: SPACE.s2 },
   mobileCardTop:    { flexDirection: 'row', alignItems: 'center', gap: SPACE.s3 },
-  mobileCardActions:{ flexDirection: 'row', alignItems: 'center' },
+  mobileCardActions:{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, paddingTop: 2 },
 
-  permRow:          { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: COLOR.border },
-  permLabel:        { flex: 1, fontSize: FONT_SIZE.label, color: COLOR.ink2, fontWeight: FONT_WEIGHT.medium as any },
-  permLabelActive:  { color: COLOR.ink, fontWeight: FONT_WEIGHT.semibold as any },
-  permToggle:       { width: 40, height: 22, borderRadius: 11, backgroundColor: COLOR.border, justifyContent: 'center', paddingHorizontal: 2 },
-  permToggleOn:     { backgroundColor: COLOR.brand },
-  permThumb:        { width: 18, height: 18, borderRadius: 9, backgroundColor: COLOR.surface, alignSelf: 'flex-start' },
-  permThumbOn:      { alignSelf: 'flex-end' },
+  permRow:              { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: COLOR.border },
+  permRowActive:        { backgroundColor: COLOR.brandTint },
+  permLabel:            { fontSize: FONT_SIZE.label, color: COLOR.ink2, fontWeight: FONT_WEIGHT.medium as any },
+  permLabelActive:      { color: COLOR.ink, fontWeight: FONT_WEIGHT.semibold as any },
+  permDesc:             { fontSize: FONT_SIZE.caption, color: COLOR.inkMute, marginTop: 2 },
+  permToggle:           { width: 40, height: 22, borderRadius: 11, backgroundColor: COLOR.border, justifyContent: 'center', paddingHorizontal: 2 },
+  permToggleOn:         { backgroundColor: COLOR.brand },
+  permThumb:            { width: 18, height: 18, borderRadius: 9, backgroundColor: COLOR.surface, alignSelf: 'flex-start' },
+  permThumbOn:          { alignSelf: 'flex-end' },
+  permSectionNote:      { fontSize: FONT_SIZE.caption, color: COLOR.inkMute, marginBottom: 8, marginTop: 4, lineHeight: 16 },
+  permAccessTotalBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: COLOR.brandTint, borderRadius: 8, padding: 8, marginBottom: 8 },
+  permAccessTotalText:  { fontSize: FONT_SIZE.label, color: COLOR.brand, fontWeight: FONT_WEIGHT.semibold as any },
 });

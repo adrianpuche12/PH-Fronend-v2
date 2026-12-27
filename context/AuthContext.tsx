@@ -221,9 +221,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const { access_token, refresh_token, expires_in } = response.data;
       const decodedToken = jwtDecode<any>(access_token);
 
-      console.log('Decoded token:', decodedToken);
-      console.log('Roles from token:', decodedToken.realm_access?.roles);
-
       const userRoles = decodedToken.realm_access?.roles || [];
       const isAdmin = userRoles.includes('admin');
       const userName = decodedToken.preferred_username;

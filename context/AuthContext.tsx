@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { jwtDecode } from 'jwt-decode';
 import { API_KEYCLOAK_ADAPTER_URL, REACT_APP_API_URL } from '../config';
-import { Platform } from 'react-native';
+import { Platform, View, ActivityIndicator } from 'react-native';
 
 
 interface AuthState {
@@ -429,17 +429,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               });
             }
           } catch (tokenError) {
-            setAuthState(prev => ({
-              ...prev,
-              accessToken: null,
-              refreshToken: null,
-              roles: [],
-              permissions: [],
-              storeId: null,
-              storeIds: [],
-              loading: false,
-              error: null
-            }));
+            await logout();
           }
         } else {
           setAuthState(prev => ({ ...prev, loading: false }));
@@ -483,7 +473,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [authState.refreshToken]);
 
   if (authState.loading) {
-    return null;
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F8F6F2' }}>
+        <ActivityIndicator size="large" color="#F5C430" />
+      </View>
+    );
   }
 
   return (

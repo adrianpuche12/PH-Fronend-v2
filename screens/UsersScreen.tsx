@@ -54,10 +54,10 @@ const PROFILE_OPTIONS: { value: ProfileType; label: string; icon: string; desc: 
 
 const DEFAULT_PERMISSIONS: Record<ProfileType, string[]> = {
   CAJERO:    ['POS'],
-  ENCARGADO: [],
+  ENCARGADO: ['POS', 'INVENTORY_READ', 'INVENTORY_WRITE', 'SALES_HISTORY', 'DASHBOARD', 'TRANSACTIONS'],
   INVERSOR:  ['DASHBOARD', 'SALES_HISTORY'],
-  SOCIO:     [],
-  CONTADOR:  [],
+  SOCIO:     ['DASHBOARD', 'SALES_HISTORY', 'INVENTORY_READ'],
+  CONTADOR:  ['TRANSACTIONS', 'SALARY_PAYMENTS', 'SUPPLIER_PAYMENTS', 'SALES_HISTORY'],
   ABOGADO:   ['TRANSACTIONS'],
 };
 
@@ -410,18 +410,18 @@ export default function UsersScreen() {
                 </View>
                 <View style={[styles.cell, styles.cellActions]}>
                   {user.status === 'ACTIVE'
-                    ? <IconButton icon="pause-circle" size={20} iconColor={COLOR.warn} onPress={() => handleSuspend(user)} style={{ margin: 0 }} />
-                    : <IconButton icon="play-circle" size={20} iconColor={COLOR.income} onPress={() => handleActivate(user)} style={{ margin: 0 }} />
+                    ? <IconButton icon="pause-circle" size={20} iconColor={COLOR.warn} tooltip="Suspender usuario" onPress={() => handleSuspend(user)} style={{ margin: 0 }} />
+                    : <IconButton icon="play-circle" size={20} iconColor={COLOR.income} tooltip="Activar usuario" onPress={() => handleActivate(user)} style={{ margin: 0 }} />
                   }
                   {!isExternal(user.role as ProfileType) && (
-                    <IconButton icon="store-edit" size={20} iconColor={COLOR.info} onPress={() => { setReassignModal(user); setReassignStoreId(String(user.storeId)); }} style={{ margin: 0 }} />
+                    <IconButton icon="store-edit" size={20} iconColor={COLOR.info} tooltip="Reasignar local" onPress={() => { setReassignModal(user); setReassignStoreId(String(user.storeId)); }} style={{ margin: 0 }} />
                   )}
-                  <IconButton icon="shield-edit" size={20} iconColor={COLOR.brand} onPress={() => { setPermissionsModal(user); setEditPerms(user.permissions ?? []); setPermsError(''); }} style={{ margin: 0 }} />
+                  <IconButton icon="shield-edit" size={20} iconColor={COLOR.brand} tooltip="Editar permisos" onPress={() => { setPermissionsModal(user); setEditPerms(user.permissions ?? []); setPermsError(''); }} style={{ margin: 0 }} />
                   {isExternal(user.role as ProfileType) && (
-                    <IconButton icon="map-marker-multiple" size={20} iconColor={COLOR.info} onPress={() => { setStoreAccessModal(user); setEditStoreIds(user.storeIds ?? []); setStoreAccessError(''); }} style={{ margin: 0 }} />
+                    <IconButton icon="map-marker-multiple" size={20} iconColor={COLOR.info} tooltip="Gestionar locales" onPress={() => { setStoreAccessModal(user); setEditStoreIds(user.storeIds ?? []); setStoreAccessError(''); }} style={{ margin: 0 }} />
                   )}
-                  <IconButton icon="lock-reset" size={20} iconColor={COLOR.ink2} onPress={() => { setResetModal(user); setNewPassword(''); }} style={{ margin: 0 }} />
-                  <IconButton icon="delete" size={20} iconColor={COLOR.expense} onPress={() => handleDelete(user)} style={{ margin: 0 }} />
+                  <IconButton icon="lock-reset" size={20} iconColor={COLOR.ink2} tooltip="Cambiar contraseña" onPress={() => { setResetModal(user); setNewPassword(''); }} style={{ margin: 0 }} />
+                  <IconButton icon="delete" size={20} iconColor={COLOR.expense} tooltip="Eliminar usuario" onPress={() => handleDelete(user)} style={{ margin: 0 }} />
                 </View>
               </View>
             ) : (
@@ -450,18 +450,18 @@ export default function UsersScreen() {
                 {/* Fila 2: acciones */}
                 <View style={styles.mobileCardActions}>
                   {user.status === 'ACTIVE'
-                    ? <IconButton icon="pause-circle" size={22} iconColor={COLOR.warn} onPress={() => handleSuspend(user)} style={{ margin: 0 }} />
-                    : <IconButton icon="play-circle" size={22} iconColor={COLOR.income} onPress={() => handleActivate(user)} style={{ margin: 0 }} />
+                    ? <IconButton icon="pause-circle" size={22} iconColor={COLOR.warn} tooltip="Suspender usuario" onPress={() => handleSuspend(user)} style={{ margin: 0 }} />
+                    : <IconButton icon="play-circle" size={22} iconColor={COLOR.income} tooltip="Activar usuario" onPress={() => handleActivate(user)} style={{ margin: 0 }} />
                   }
                   {!isExternal(user.role as ProfileType) && (
-                    <IconButton icon="store-edit" size={22} iconColor={COLOR.info} onPress={() => { setReassignModal(user); setReassignStoreId(String(user.storeId)); }} style={{ margin: 0 }} />
+                    <IconButton icon="store-edit" size={22} iconColor={COLOR.info} tooltip="Reasignar local" onPress={() => { setReassignModal(user); setReassignStoreId(String(user.storeId)); }} style={{ margin: 0 }} />
                   )}
-                  <IconButton icon="shield-edit" size={22} iconColor={COLOR.brand} onPress={() => { setPermissionsModal(user); setEditPerms(user.permissions ?? []); setPermsError(''); }} style={{ margin: 0 }} />
+                  <IconButton icon="shield-edit" size={22} iconColor={COLOR.brand} tooltip="Editar permisos" onPress={() => { setPermissionsModal(user); setEditPerms(user.permissions ?? []); setPermsError(''); }} style={{ margin: 0 }} />
                   {isExternal(user.role as ProfileType) && (
-                    <IconButton icon="map-marker-multiple" size={22} iconColor={COLOR.info} onPress={() => { setStoreAccessModal(user); setEditStoreIds(user.storeIds ?? []); setStoreAccessError(''); }} style={{ margin: 0 }} />
+                    <IconButton icon="map-marker-multiple" size={22} iconColor={COLOR.info} tooltip="Gestionar locales" onPress={() => { setStoreAccessModal(user); setEditStoreIds(user.storeIds ?? []); setStoreAccessError(''); }} style={{ margin: 0 }} />
                   )}
-                  <IconButton icon="lock-reset" size={22} iconColor={COLOR.ink2} onPress={() => { setResetModal(user); setNewPassword(''); }} style={{ margin: 0 }} />
-                  <IconButton icon="delete" size={22} iconColor={COLOR.expense} onPress={() => handleDelete(user)} style={{ margin: 0 }} />
+                  <IconButton icon="lock-reset" size={22} iconColor={COLOR.ink2} tooltip="Cambiar contraseña" onPress={() => { setResetModal(user); setNewPassword(''); }} style={{ margin: 0 }} />
+                  <IconButton icon="delete" size={22} iconColor={COLOR.expense} tooltip="Eliminar usuario" onPress={() => handleDelete(user)} style={{ margin: 0 }} />
                 </View>
               </View>
             )

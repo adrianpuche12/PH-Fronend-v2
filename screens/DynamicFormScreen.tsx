@@ -176,7 +176,7 @@ const DynamicFormScreen = () => {
   useEffect(() => {
     const STORES_URL = `${REACT_APP_API_URL}/api/v2/stores/active`;
     fetch(STORES_URL, { headers: accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {} })
-      .then(r => r.json())
+      .then(r => r.ok ? r.json() : [])
       .then((stores: { id: number; name: string }[]) => {
         // Filtrar por locales asignados al usuario (SOCIO/CONTADOR con acceso limitado)
         const filtered = (allowedStoreIds && allowedStoreIds.length > 0)

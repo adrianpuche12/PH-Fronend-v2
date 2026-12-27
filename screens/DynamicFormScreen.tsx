@@ -67,6 +67,7 @@ const DynamicFormScreen = () => {
         `${REACT_APP_API_URL}/api/operations/mine?username=${userName}&page=${page}&size=${HIST_SIZE}`,
         { headers: { 'Authorization': `Bearer ${accessToken}` } }
       );
+      if (!res.ok) return;
       const data: OperacionHistorial[] = await res.json();
       setHistorial(prev => reset ? data : [...prev, ...data]);
       setHistPage(page + 1);
@@ -569,6 +570,7 @@ const DynamicFormScreen = () => {
         const res = await fetch(`${REACT_APP_API_URL}/api/v2/sales/cash-summary?${params}`, {
           headers: { 'Authorization': `Bearer ${accessToken}` }
         });
+        if (!res.ok) throw new Error('cash-summary error');
         const data = await res.json();
         console.log('Respuesta cash-summary:', data);
         const declared = parseFloat(formData.amount.replace(/,/g, '') || '0');

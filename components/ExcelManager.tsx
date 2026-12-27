@@ -171,7 +171,7 @@ const ExcelManager: React.FC<ExcelManagerProps> = ({
   // Función para importar desde Excel
   const handleImport = async () => {
     setLoading(true);
-    const importResult = await importFromExcel(REACT_APP_API_URL, activeStores);
+    const importResult = await importFromExcel(REACT_APP_API_URL, activeStores, accessToken);
     setResult(importResult);
     setShowResult(true);
     setLoading(false);

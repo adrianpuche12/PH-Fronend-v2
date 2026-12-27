@@ -34,7 +34,8 @@ export class ImageService {
   static async uploadImage(
     imageUri: string,
     fileName: string,
-    _folder: string = 'comprobantes'
+    _folder: string = 'comprobantes',
+    accessToken?: string | null
   ): Promise<ImageUploadResult> {
     try {
       const formData = new FormData();
@@ -53,8 +54,11 @@ export class ImageService {
       }
 
       // Upload vía backend → backend sube a Cloudflare R2
+      const uploadHeaders: Record<string, string> = {};
+      if (accessToken) uploadHeaders['Authorization'] = `Bearer ${accessToken}`;
       const uploadResponse = await fetch(`${REACT_APP_API_URL}/api/v2/uploads/comprobante`, {
         method: 'POST',
+        headers: uploadHeaders,
         body: formData,
       });
 

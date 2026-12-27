@@ -547,7 +547,8 @@ const processTransactionsForImport = (
 // Procesa transacciones especiales (envía a diferentes endpoints)
 const processSpecialTransactions = async (
   transactions: Record<string, unknown>[],
-  apiUrl: string
+  apiUrl: string,
+  accessToken?: string | null
 ): Promise<{ imported: number, errors: string[] }> => {
   let imported = 0;
   const errors: string[] = [];
@@ -570,11 +571,11 @@ const processSpecialTransactions = async (
         continue;
       }
 
+      const importHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (accessToken) importHeaders['Authorization'] = `Bearer ${accessToken}`;
       const response = await fetch(endpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: importHeaders,
         body: JSON.stringify(transaction),
       });
 
@@ -603,7 +604,8 @@ const processSpecialTransactions = async (
 const handleParsedExcelData = async (
   jsonData: Record<string, unknown>[],
   apiUrl: string,
-  activeStores: {id: number; name: string}[] = []
+  activeStores: {id: number; name: string}[] = [],
+  accessToken?: string | null
 ) => {
   const validation = validateImportData(jsonData, activeStores);
 
@@ -616,7 +618,7 @@ const handleParsedExcelData = async (
   }
 
   const transactions = processTransactionsForImport(jsonData, activeStores);
-  const result = await processSpecialTransactions(transactions, apiUrl);
+  const result = await processSpecialTransactions(transactions, apiUrl, accessToken);
 
   if (result.imported === transactions.length) {
     return {
@@ -641,7 +643,8 @@ const handleParsedExcelData = async (
 // Función principal para importar desde Excel
 export const importFromExcel = async (
   apiUrl: string,
-  activeStores: {id: number; name: string}[] = []
+  activeStores: {id: number; name: string}[] = [],
+  accessToken?: string | null
 ) => {
   try {
     if (Platform.OS === 'web') {
@@ -689,7 +692,7 @@ export const importFromExcel = async (
                 const worksheet = workbook.Sheets[firstSheetName];
                 const jsonData = XLSX.utils.sheet_to_json(worksheet) as Record<string, unknown>[];
 
-                const result = await handleParsedExcelData(jsonData, apiUrl, activeStores);
+                const result = await handleParsedExcelData(jsonData, apiUrl, activeStores, accessToken);
                 resolve(result);
               } catch (error: any) {
                 resolve({
@@ -737,7 +740,7 @@ export const importFromExcel = async (
       const worksheet = workbook.Sheets[firstSheetName];
       const jsonData = XLSX.utils.sheet_to_json(worksheet) as Record<string, unknown>[];
 
-      return await handleParsedExcelData(jsonData, apiUrl, activeStores);
+      return await handleParsedExcelData(jsonData, apiUrl, activeStores, accessToken);
     }
   } catch (error: any) {
     console.error('Error en importación:', error);

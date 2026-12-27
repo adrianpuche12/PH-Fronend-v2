@@ -813,7 +813,9 @@ const AdminScreen = ({ allowedStoreIds }: { allowedStoreIds?: number[] } = {}) =
       } else {
         url = `${REACT_APP_API_URL}/api/operations/${transactionToDelete.type}/${transactionToDelete.id}`;
       }
-      const response = await fetch(url, { method: 'DELETE' });
+      const delHeaders: Record<string, string> = {};
+      if (accessToken) delHeaders['Authorization'] = `Bearer ${accessToken}`;
+      const response = await fetch(url, { method: 'DELETE', headers: delHeaders });
       if (response.ok) {
         setSnackbarMessage('La transacción ha sido eliminada correctamente.');
         setSnackbarVisible(true);
@@ -930,11 +932,11 @@ const AdminScreen = ({ allowedStoreIds }: { allowedStoreIds?: number[] } = {}) =
         url = `${REACT_APP_API_URL}/api/operations/${editingTransaction.type}/${editingTransaction.id}`;
       }
 
+      const putHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (accessToken) putHeaders['Authorization'] = `Bearer ${accessToken}`;
       const response = await fetch(url, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: putHeaders,
         body: JSON.stringify(updatedTransaction),
       });
 
@@ -996,7 +998,8 @@ const AdminScreen = ({ allowedStoreIds }: { allowedStoreIds?: number[] } = {}) =
         const uploadResult = await ImageService.uploadImage(
           depositEditImage.uri,
           ImageService.generateFileName(prefix),
-          'comprobantes'
+          'comprobantes',
+          accessToken
         );
         if (!uploadResult.success) {
           setSnackbarMessage('No se pudo subir el comprobante.');
@@ -1012,9 +1015,11 @@ const AdminScreen = ({ allowedStoreIds }: { allowedStoreIds?: number[] } = {}) =
         : `${REACT_APP_API_URL}/api/v2/deposits/${editingDepositGroup.id}/declared-amount`;
       const method = 'PATCH';
 
+      const patchHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (accessToken) patchHeaders['Authorization'] = `Bearer ${accessToken}`;
       const res = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: patchHeaders,
         body: JSON.stringify(payload),
       });
       if (res.ok) {
@@ -1046,8 +1051,11 @@ const AdminScreen = ({ allowedStoreIds }: { allowedStoreIds?: number[] } = {}) =
     if (!depositGroupToDelete) return;
     setDeletingInProgress(true);
     try {
+      const delDepHeaders: Record<string, string> = {};
+      if (accessToken) delDepHeaders['Authorization'] = `Bearer ${accessToken}`;
       const res = await fetch(`${REACT_APP_API_URL}/api/v2/deposits/${depositGroupToDelete.id}`, {
         method: 'DELETE',
+        headers: delDepHeaders,
       });
       if (res.ok) {
         setSnackbarMessage('Depósito bancario eliminado correctamente.');
@@ -1085,7 +1093,8 @@ const AdminScreen = ({ allowedStoreIds }: { allowedStoreIds?: number[] } = {}) =
         const uploadResult = await ImageService.uploadImage(
           extraDepositImage.uri,
           ImageService.generateFileName('EXTRA'),
-          'comprobantes'
+          'comprobantes',
+          accessToken
         );
         if (!uploadResult.success) {
           setSnackbarMessage('No se pudo subir el comprobante. Intentá de nuevo.');
@@ -1105,8 +1114,11 @@ const AdminScreen = ({ allowedStoreIds }: { allowedStoreIds?: number[] } = {}) =
       if (uploadedImageUri) params.append('imageUri', uploadedImageUri);
       if (extraDepositNotes.trim()) params.append('notes', extraDepositNotes.trim());
 
+      const postDepHeaders: Record<string, string> = {};
+      if (accessToken) postDepHeaders['Authorization'] = `Bearer ${accessToken}`;
       const res = await fetch(`${REACT_APP_API_URL}/api/v2/deposits/extraordinary?${params}`, {
         method: 'POST',
+        headers: postDepHeaders,
       });
       if (res.ok) {
         setExtraDepositModalVisible(false);
@@ -1140,15 +1152,18 @@ const AdminScreen = ({ allowedStoreIds }: { allowedStoreIds?: number[] } = {}) =
       const uploadResult = await ImageService.uploadImage(
         asset.uri,
         ImageService.generateFileName('CLOSING'),
-        'comprobantes'
+        'comprobantes',
+        accessToken
       );
       if (!uploadResult.success) {
         Alert.alert('Error', 'No se pudo subir el comprobante.');
         return;
       }
+      const imgHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (accessToken) imgHeaders['Authorization'] = `Bearer ${accessToken}`;
       const res = await fetch(`${REACT_APP_API_URL}/api/forms/closing-deposits/${closingId}/image`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: imgHeaders,
         body: JSON.stringify({ imageUri: uploadResult.imageUri }),
       });
       if (res.ok) {

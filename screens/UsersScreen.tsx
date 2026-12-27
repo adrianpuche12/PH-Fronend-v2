@@ -3,7 +3,7 @@ import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   ActivityIndicator, Modal, useWindowDimensions,
 } from 'react-native';
-import { Button, TextInput, Snackbar, IconButton, Tooltip } from 'react-native-paper';
+import { Button, TextInput, Snackbar, IconButton } from 'react-native-paper';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import axios from 'axios';
 import { REACT_APP_API_URL } from '../config';
@@ -409,19 +409,35 @@ export default function UsersScreen() {
                   </View>
                 </View>
                 <View style={[styles.cell, styles.cellActions]}>
-                  {user.status === 'ACTIVE'
-                    ? <Tooltip title="Suspender usuario"><IconButton icon="pause-circle" size={20} iconColor={COLOR.warn} onPress={() => handleSuspend(user)} style={{ margin: 0 }} /></Tooltip>
-                    : <Tooltip title="Activar usuario"><IconButton icon="play-circle" size={20} iconColor={COLOR.income} onPress={() => handleActivate(user)} style={{ margin: 0 }} /></Tooltip>
-                  }
-                  {!isExternal(user.role as ProfileType) && (
-                    <Tooltip title="Reasignar local"><IconButton icon="store-edit" size={20} iconColor={COLOR.info} onPress={() => { setReassignModal(user); setReassignStoreId(String(user.storeId)); }} style={{ margin: 0 }} /></Tooltip>
+                  <View style={styles.actionItem}>
+                    {user.status === 'ACTIVE'
+                      ? <IconButton icon="pause-circle" size={20} iconColor={COLOR.warn} onPress={() => handleSuspend(user)} style={{ margin: 0 }} />
+                      : <IconButton icon="play-circle" size={20} iconColor={COLOR.income} onPress={() => handleActivate(user)} style={{ margin: 0 }} />}
+                    <Text style={styles.actionLabel}>{user.status === 'ACTIVE' ? 'Suspender' : 'Activar'}</Text>
+                  </View>
+                  <View style={styles.actionItem}>
+                    <IconButton icon="shield-edit" size={20} iconColor={COLOR.brand} onPress={() => { setPermissionsModal(user); setEditPerms(user.permissions ?? []); setPermsError(''); }} style={{ margin: 0 }} />
+                    <Text style={styles.actionLabel}>Permisos</Text>
+                  </View>
+                  {!isExternal(user.role as ProfileType) ? (
+                    <View style={styles.actionItem}>
+                      <IconButton icon="store-edit" size={20} iconColor={COLOR.info} onPress={() => { setReassignModal(user); setReassignStoreId(String(user.storeId)); }} style={{ margin: 0 }} />
+                      <Text style={styles.actionLabel}>Local</Text>
+                    </View>
+                  ) : (
+                    <View style={styles.actionItem}>
+                      <IconButton icon="map-marker-multiple" size={20} iconColor={COLOR.info} onPress={() => { setStoreAccessModal(user); setEditStoreIds(user.storeIds ?? []); setStoreAccessError(''); }} style={{ margin: 0 }} />
+                      <Text style={styles.actionLabel}>Locales</Text>
+                    </View>
                   )}
-                  <Tooltip title="Editar permisos"><IconButton icon="shield-edit" size={20} iconColor={COLOR.brand} onPress={() => { setPermissionsModal(user); setEditPerms(user.permissions ?? []); setPermsError(''); }} style={{ margin: 0 }} /></Tooltip>
-                  {isExternal(user.role as ProfileType) && (
-                    <Tooltip title="Gestionar locales"><IconButton icon="map-marker-multiple" size={20} iconColor={COLOR.info} onPress={() => { setStoreAccessModal(user); setEditStoreIds(user.storeIds ?? []); setStoreAccessError(''); }} style={{ margin: 0 }} /></Tooltip>
-                  )}
-                  <Tooltip title="Cambiar contraseña"><IconButton icon="lock-reset" size={20} iconColor={COLOR.ink2} onPress={() => { setResetModal(user); setNewPassword(''); }} style={{ margin: 0 }} /></Tooltip>
-                  <Tooltip title="Eliminar usuario"><IconButton icon="delete" size={20} iconColor={COLOR.expense} onPress={() => handleDelete(user)} style={{ margin: 0 }} /></Tooltip>
+                  <View style={styles.actionItem}>
+                    <IconButton icon="lock-reset" size={20} iconColor={COLOR.ink2} onPress={() => { setResetModal(user); setNewPassword(''); }} style={{ margin: 0 }} />
+                    <Text style={styles.actionLabel}>Clave</Text>
+                  </View>
+                  <View style={styles.actionItem}>
+                    <IconButton icon="delete" size={20} iconColor={COLOR.expense} onPress={() => handleDelete(user)} style={{ margin: 0 }} />
+                    <Text style={styles.actionLabel}>Eliminar</Text>
+                  </View>
                 </View>
               </View>
             ) : (
@@ -449,19 +465,35 @@ export default function UsersScreen() {
                 </View>
                 {/* Fila 2: acciones */}
                 <View style={styles.mobileCardActions}>
-                  {user.status === 'ACTIVE'
-                    ? <Tooltip title="Suspender usuario"><IconButton icon="pause-circle" size={22} iconColor={COLOR.warn} onPress={() => handleSuspend(user)} style={{ margin: 0 }} /></Tooltip>
-                    : <Tooltip title="Activar usuario"><IconButton icon="play-circle" size={22} iconColor={COLOR.income} onPress={() => handleActivate(user)} style={{ margin: 0 }} /></Tooltip>
-                  }
-                  {!isExternal(user.role as ProfileType) && (
-                    <Tooltip title="Reasignar local"><IconButton icon="store-edit" size={22} iconColor={COLOR.info} onPress={() => { setReassignModal(user); setReassignStoreId(String(user.storeId)); }} style={{ margin: 0 }} /></Tooltip>
+                  <View style={styles.actionItem}>
+                    {user.status === 'ACTIVE'
+                      ? <IconButton icon="pause-circle" size={22} iconColor={COLOR.warn} onPress={() => handleSuspend(user)} style={{ margin: 0 }} />
+                      : <IconButton icon="play-circle" size={22} iconColor={COLOR.income} onPress={() => handleActivate(user)} style={{ margin: 0 }} />}
+                    <Text style={styles.actionLabel}>{user.status === 'ACTIVE' ? 'Suspender' : 'Activar'}</Text>
+                  </View>
+                  <View style={styles.actionItem}>
+                    <IconButton icon="shield-edit" size={22} iconColor={COLOR.brand} onPress={() => { setPermissionsModal(user); setEditPerms(user.permissions ?? []); setPermsError(''); }} style={{ margin: 0 }} />
+                    <Text style={styles.actionLabel}>Permisos</Text>
+                  </View>
+                  {!isExternal(user.role as ProfileType) ? (
+                    <View style={styles.actionItem}>
+                      <IconButton icon="store-edit" size={22} iconColor={COLOR.info} onPress={() => { setReassignModal(user); setReassignStoreId(String(user.storeId)); }} style={{ margin: 0 }} />
+                      <Text style={styles.actionLabel}>Local</Text>
+                    </View>
+                  ) : (
+                    <View style={styles.actionItem}>
+                      <IconButton icon="map-marker-multiple" size={22} iconColor={COLOR.info} onPress={() => { setStoreAccessModal(user); setEditStoreIds(user.storeIds ?? []); setStoreAccessError(''); }} style={{ margin: 0 }} />
+                      <Text style={styles.actionLabel}>Locales</Text>
+                    </View>
                   )}
-                  <Tooltip title="Editar permisos"><IconButton icon="shield-edit" size={22} iconColor={COLOR.brand} onPress={() => { setPermissionsModal(user); setEditPerms(user.permissions ?? []); setPermsError(''); }} style={{ margin: 0 }} /></Tooltip>
-                  {isExternal(user.role as ProfileType) && (
-                    <Tooltip title="Gestionar locales"><IconButton icon="map-marker-multiple" size={22} iconColor={COLOR.info} onPress={() => { setStoreAccessModal(user); setEditStoreIds(user.storeIds ?? []); setStoreAccessError(''); }} style={{ margin: 0 }} /></Tooltip>
-                  )}
-                  <Tooltip title="Cambiar contraseña"><IconButton icon="lock-reset" size={22} iconColor={COLOR.ink2} onPress={() => { setResetModal(user); setNewPassword(''); }} style={{ margin: 0 }} /></Tooltip>
-                  <Tooltip title="Eliminar usuario"><IconButton icon="delete" size={22} iconColor={COLOR.expense} onPress={() => handleDelete(user)} style={{ margin: 0 }} /></Tooltip>
+                  <View style={styles.actionItem}>
+                    <IconButton icon="lock-reset" size={22} iconColor={COLOR.ink2} onPress={() => { setResetModal(user); setNewPassword(''); }} style={{ margin: 0 }} />
+                    <Text style={styles.actionLabel}>Clave</Text>
+                  </View>
+                  <View style={styles.actionItem}>
+                    <IconButton icon="delete" size={22} iconColor={COLOR.expense} onPress={() => handleDelete(user)} style={{ margin: 0 }} />
+                    <Text style={styles.actionLabel}>Eliminar</Text>
+                  </View>
                 </View>
               </View>
             )
@@ -855,7 +887,9 @@ const styles = StyleSheet.create({
   cellRole:       { width: 100 },
   cellStore:      { width: 100 },
   cellStatus:     { width: 100 },
-  cellActions:    { flexDirection: 'row', alignItems: 'center', width: 200 },
+  cellActions:    { flexDirection: 'row', alignItems: 'flex-start', width: 240 },
+  actionItem:     { alignItems: 'center', minWidth: 44 },
+  actionLabel:    { fontSize: 9, color: COLOR.inkMute, textAlign: 'center', marginTop: -4, lineHeight: 11 },
   colHeader:      { fontSize: FONT_SIZE.caption, fontWeight: FONT_WEIGHT.bold as any, color: COLOR.inkMute } as any,
 
   userName:       { fontSize: FONT_SIZE.label, fontWeight: FONT_WEIGHT.bold as any, color: COLOR.ink },
@@ -901,7 +935,7 @@ const styles = StyleSheet.create({
 
   mobileCard:       { backgroundColor: COLOR.surface, borderBottomWidth: 1, borderBottomColor: COLOR.border, paddingHorizontal: SPACE.s4, paddingVertical: SPACE.s3, gap: SPACE.s2 },
   mobileCardTop:    { flexDirection: 'row', alignItems: 'center', gap: SPACE.s3 },
-  mobileCardActions:{ flexDirection: 'row', alignItems: 'center' },
+  mobileCardActions:{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, paddingTop: 2 },
 
   permRow:              { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: COLOR.border },
   permRowActive:        { backgroundColor: COLOR.brandTint },

@@ -396,7 +396,8 @@ const DynamicFormScreen = () => {
         const uploadResult = await ImageService.uploadImage(
           selectedImage.uri,
           selectedImage.name = ImageService.generateFileName('DEP'),
-          'comprobantes'
+          'comprobantes',
+          accessToken
         );
         if (uploadResult.success) imageUri = uploadResult.imageUri;
       }
@@ -448,7 +449,8 @@ const DynamicFormScreen = () => {
         const uploadResult = await ImageService.uploadImage(
           selectedImage.uri,
           selectedImage.name = ImageService.generateFileName('IMG'),
-          'comprobantes'
+          'comprobantes',
+          accessToken
         );
         if (uploadResult.success) {
           imageUri = uploadResult.imageUri;

@@ -11,6 +11,7 @@ import { formatHnl, formatDate, formatTime } from '../utils/format';
 import axios from 'axios';
 import { REACT_APP_API_URL } from '../config';
 import { useStore } from '../context/StoreContext';
+import { useAuth } from '../context/AuthContext';
 import DateRangePicker from '../components/DateRangePicker';
 import StoreDropdown from '../components/StoreDropdown';
 
@@ -64,6 +65,7 @@ interface Props {
 export default function SalesHistoryScreen({ usernameFilter }: Props) {
   const API = REACT_APP_API_URL;
   const { stores, selectedStore, setSelectedStore } = useStore();
+  const { accessToken } = useAuth();
 
   const [shifts, setShifts]           = useState<ShiftRecord[]>([]);
   const PAGE_SIZE = 20;
@@ -137,7 +139,7 @@ export default function SalesHistoryScreen({ usernameFilter }: Props) {
       let imageUri: string | null = editingShift.imageUri ?? null;
       if (editImage) {
         const uploadResult = await ImageService.uploadImage(
-          editImage.uri, ImageService.generateFileName('CIERRE'), 'comprobantes'
+          editImage.uri, ImageService.generateFileName('CIERRE'), 'comprobantes', accessToken
         );
         if (!uploadResult.success) {
           setEditError('No se pudo subir el comprobante.');

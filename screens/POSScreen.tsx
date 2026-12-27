@@ -65,7 +65,7 @@ export default function POSScreen({ hideStoreSelector = false }: { hideStoreSele
   const isDesktop = width >= 900;
 
   const { selectedStore, stores, setSelectedStore } = useStore();
-  const { userName, roles } = useAuth();
+  const { userName, roles, accessToken } = useAuth();
   const isAdmin = roles.includes('admin');
   const storeId = selectedStore?.id ?? null;
   const API     = REACT_APP_API_URL;
@@ -533,7 +533,8 @@ export default function POSScreen({ hideStoreSelector = false }: { hideStoreSele
       const uploadResult = await ImageService.uploadImage(
         asset.uri,
         ImageService.generateFileName('CLOSING'),
-        'comprobantes'
+        'comprobantes',
+        accessToken
       );
       if (!uploadResult.success) {
         Alert.alert('Error', 'No se pudo subir el comprobante.');

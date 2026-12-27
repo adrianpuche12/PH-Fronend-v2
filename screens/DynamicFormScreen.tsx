@@ -41,7 +41,7 @@ const BACKEND_URL = `${REACT_APP_API_URL}/api/forms`;
 const TRANSACTIONS_URL = `${REACT_APP_API_URL}/transactions`;
 
 const DynamicFormScreen = () => {
-  const { userName, storeId: userStoreId, storeIds: allowedStoreIds, roles } = useAuth();
+  const { userName, storeId: userStoreId, storeIds: allowedStoreIds, roles, accessToken } = useAuth();
   const isAdmin = roles.includes('admin');
   const [activeTab, setActiveTab] = useState<'form' | 'historial'>('form');
 
@@ -64,7 +64,8 @@ const DynamicFormScreen = () => {
     const page = reset ? 0 : histPage;
     try {
       const res = await fetch(
-        `${REACT_APP_API_URL}/api/operations/mine?username=${userName}&page=${page}&size=${HIST_SIZE}`
+        `${REACT_APP_API_URL}/api/operations/mine?username=${userName}&page=${page}&size=${HIST_SIZE}`,
+        { headers: { 'Authorization': `Bearer ${accessToken}` } }
       );
       const data: OperacionHistorial[] = await res.json();
       setHistorial(prev => reset ? data : [...prev, ...data]);
@@ -174,7 +175,7 @@ const DynamicFormScreen = () => {
   // Cargar locales activos y distribuir el porcentaje en partes iguales
   useEffect(() => {
     const STORES_URL = `${REACT_APP_API_URL}/api/v2/stores/active`;
-    fetch(STORES_URL)
+    fetch(STORES_URL, { headers: accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {} })
       .then(r => r.json())
       .then((stores: { id: number; name: string }[]) => {
         // Filtrar por locales asignados al usuario (SOCIO/CONTADOR con acceso limitado)
@@ -358,7 +359,9 @@ const DynamicFormScreen = () => {
         from: formData.periodStart,
         to: formData.periodEnd,
       });
-      const res = await fetch(`${REACT_APP_API_URL}/api/v2/deposits/pending-closings?${params}`);
+      const res = await fetch(`${REACT_APP_API_URL}/api/v2/deposits/pending-closings?${params}`, {
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const closings = Array.isArray(data) ? data : [];
@@ -405,7 +408,7 @@ const DynamicFormScreen = () => {
       };
       const res = await fetch(`${REACT_APP_API_URL}/api/v2/deposits?username=${encodeURIComponent(userName ?? 'empleado')}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
       if (res.ok) {
@@ -497,7 +500,7 @@ const DynamicFormScreen = () => {
 
       const response = await fetch(url, {
         method: 'POST',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        headers: { 'Authorization': `Bearer ${accessToken}`, Accept: 'application/json', 'Content-Type': 'application/json' },
         body: JSON.stringify(basePayload),
       });
 
@@ -563,7 +566,9 @@ const DynamicFormScreen = () => {
           from: formData.periodStart,
           to: formData.periodEnd,
         });
-        const res = await fetch(`${REACT_APP_API_URL}/api/v2/sales/cash-summary?${params}`);
+        const res = await fetch(`${REACT_APP_API_URL}/api/v2/sales/cash-summary?${params}`, {
+          headers: { 'Authorization': `Bearer ${accessToken}` }
+        });
         const data = await res.json();
         console.log('Respuesta cash-summary:', data);
         const declared = parseFloat(formData.amount.replace(/,/g, '') || '0');

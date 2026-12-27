@@ -498,9 +498,9 @@ const AdminScreen = ({ allowedStoreIds }: { allowedStoreIds?: number[] } = {}) =
   // Stores activos — cargados dinámicamente desde /api/v2/stores/active
   const [activeStores, setActiveStores] = useState<{id: number; name: string}[]>([]);
   useEffect(() => {
-    fetch(`${REACT_APP_API_URL}/api/v2/stores/active`, {
-      headers: accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {},
-    })
+    const storeHeaders: Record<string, string> = {};
+    if (accessToken) storeHeaders['Authorization'] = `Bearer ${accessToken}`;
+    fetch(`${REACT_APP_API_URL}/api/v2/stores/active`, { headers: storeHeaders })
       .then(r => r.ok ? r.json() : [])
       .then(setActiveStores)
       .catch(() => {});
@@ -555,7 +555,8 @@ const AdminScreen = ({ allowedStoreIds }: { allowedStoreIds?: number[] } = {}) =
       if (storeId) queryParams.push(`storeId=${storeId}`);
       if (queryParams.length > 0) url += `?${queryParams.join('&')}`;
 
-      const authHeader = accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {};
+      const authHeader: Record<string, string> = {};
+      if (accessToken) authHeader['Authorization'] = `Bearer ${accessToken}`;
       const response = await fetch(url, { headers: authHeader });
       let adminExpensesData: Transaction[] = [];
       if (response.ok) adminExpensesData = await response.json();
@@ -602,7 +603,8 @@ const AdminScreen = ({ allowedStoreIds }: { allowedStoreIds?: number[] } = {}) =
         : `${REACT_APP_API_URL}/transactions${transDateSuffix}`;
 
       // Fetch + parse JSON completamente en paralelo
-      const authHeader = accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {};
+      const authHeader: Record<string, string> = {};
+      if (accessToken) authHeader['Authorization'] = `Bearer ${accessToken}`;
       const [opsRaw, transRaw]: [Transaction[], Transaction[]] = await Promise.all([
         fetch(urlOperations, { headers: authHeader }).then(r => r.ok ? r.json() : []),
         fetch(urlTransactions, { headers: authHeader }).then(r => r.ok ? r.json() : []),

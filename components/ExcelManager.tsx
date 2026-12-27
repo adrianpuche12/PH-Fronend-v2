@@ -34,9 +34,9 @@ const ExcelManager: React.FC<ExcelManagerProps> = ({
   const { accessToken } = useAuth();
   const [activeStores, setActiveStores] = useState<{id: number; name: string}[]>([]);
   useEffect(() => {
-    fetch(`${REACT_APP_API_URL}/api/v2/stores/active`, {
-      headers: accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {},
-    })
+    const storeHeaders: Record<string, string> = {};
+    if (accessToken) storeHeaders['Authorization'] = `Bearer ${accessToken}`;
+    fetch(`${REACT_APP_API_URL}/api/v2/stores/active`, { headers: storeHeaders })
       .then(r => r.ok ? r.json() : [])
       .then(setActiveStores)
       .catch(() => {});

@@ -63,7 +63,7 @@ interface MenuItem { key: SidebarScreen; label: string; icon: string }
 
 const MENU_ADMIN: MenuItem[] = [
   { key: 'dashboard',    label: 'Dashboard',        icon: 'view-dashboard-outline' },
-  { key: 'salesHistory', label: 'Historial ventas',  icon: 'receipt-text-outline' },
+  { key: 'salesHistory', label: 'Historial ventas',  icon: 'receipt' },
   { key: 'inventory',    label: 'Inventario',        icon: 'package-variant' },
   { key: 'users',        label: 'Usuarios',          icon: 'account-multiple-outline' },
   { key: 'operations',   label: 'Operaciones',       icon: 'cog-outline' },
@@ -79,7 +79,7 @@ const MENU_USER: MenuItem[] = [
 const buildUserMenu = (permissions: string[]): MenuItem[] => {
   const items: MenuItem[] = [...MENU_USER];
   if (permissions.includes('SALES_HISTORY')) {
-    items.push({ key: 'salesHistory', label: 'Historial ventas', icon: 'receipt-text-outline' });
+    items.push({ key: 'salesHistory', label: 'Historial ventas', icon: 'receipt' });
   }
   return items;
 };
@@ -98,7 +98,23 @@ const PERM_TO_SCREENS: Record<string, SidebarScreen[]> = {
   CATALOG:           ['inventory'],
 };
 
-const buildAdminMenu = (permissions: string[]): MenuItem[] => {
+const buildAdminMenu = (permissions: string[], appUserRole?: string | null): MenuItem[] => {
+  // Roles restringidos (SOCIO, CONTADOR): filtrar por rol primero, luego por permisos
+  if (appUserRole === 'SOCIO' || appUserRole === 'CONTADOR') {
+    let items = MENU_ADMIN.filter(i => {
+      if (i.key === 'users' || i.key === 'stores') return false;
+      if (appUserRole === 'CONTADOR' && (i.key === 'inventory' || i.key === 'dashboard' || i.key === 'salesHistory')) return false;
+      return true;
+    });
+    if (permissions.length > 0) {
+      const allowedScreens = new Set<SidebarScreen>(
+        permissions.flatMap(p => PERM_TO_SCREENS[p] ?? [])
+      );
+      items = items.filter(i => allowedScreens.has(i.key));
+    }
+    return items;
+  }
+
   // permissions vacío = acceso total (semántica del sistema)
   if (permissions.length === 0) return MENU_ADMIN;
 
@@ -124,10 +140,10 @@ const SidebarDesktop = ({ active, onSelect }: {
   active: SidebarScreen;
   onSelect: (s: SidebarScreen) => void;
 }) => {
-  const { logout, roles, permissions } = useAuth();
+  const { logout, roles, permissions, appUserRole } = useAuth();
   const { sidebarCollapsed, toggleSidebar } = useUIPreferences();
   const isAdmin = roles.includes('admin');
-  const menu = isAdmin ? buildAdminMenu(permissions) : buildUserMenu(permissions);
+  const menu = isAdmin ? buildAdminMenu(permissions, appUserRole) : buildUserMenu(permissions);
 
   // Animación de ancho
   const animW = useRef(new Animated.Value(
@@ -244,9 +260,9 @@ const SidebarMobile = ({ active, onSelect, visible, onClose }: {
   visible: boolean;
   onClose: () => void;
 }) => {
-  const { logout, roles, permissions, userName } = useAuth();
+  const { logout, roles, permissions, userName, appUserRole } = useAuth();
   const isAdmin = roles.includes('admin');
-  const menu = isAdmin ? buildAdminMenu(permissions) : buildUserMenu(permissions);
+  const menu = isAdmin ? buildAdminMenu(permissions, appUserRole) : buildUserMenu(permissions);
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>

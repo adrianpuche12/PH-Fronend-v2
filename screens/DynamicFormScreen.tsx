@@ -41,7 +41,7 @@ const BACKEND_URL = `${REACT_APP_API_URL}/api/forms`;
 const TRANSACTIONS_URL = `${REACT_APP_API_URL}/transactions`;
 
 const DynamicFormScreen = () => {
-  const { userName, storeId: userStoreId, roles } = useAuth();
+  const { userName, storeId: userStoreId, storeIds: allowedStoreIds, roles } = useAuth();
   const isAdmin = roles.includes('admin');
   const [activeTab, setActiveTab] = useState<'form' | 'historial'>('form');
 
@@ -177,17 +177,21 @@ const DynamicFormScreen = () => {
     fetch(STORES_URL)
       .then(r => r.json())
       .then((stores: { id: number; name: string }[]) => {
-        if (!stores.length) return;
-        const base     = Math.floor(100 / stores.length);
-        const resto    = 100 - base * stores.length;
-        setDistribuciones(stores.map((s, i) => ({
+        // Filtrar por locales asignados al usuario (SOCIO/CONTADOR con acceso limitado)
+        const filtered = (allowedStoreIds && allowedStoreIds.length > 0)
+          ? stores.filter(s => allowedStoreIds.includes(s.id))
+          : stores;
+        if (!filtered.length) return;
+        const base     = Math.floor(100 / filtered.length);
+        const resto    = 100 - base * filtered.length;
+        setDistribuciones(filtered.map((s, i) => ({
           storeId:    s.id,
           nombre:     s.name,
-          porcentaje: i === stores.length - 1 ? base + resto : base,
+          porcentaje: i === filtered.length - 1 ? base + resto : base,
         })));
       })
       .catch(() => {});
-  }, []);
+  }, [allowedStoreIds?.join(',')]);
 
   // Establecer tipo automáticamente para gasto-admin
   useEffect(() => {
@@ -1392,7 +1396,7 @@ const DynamicFormScreen = () => {
                   </Text>
                 </View>
                 <View style={styles.reconcInfoRow}>
-                  <MaterialCommunityIcons name="receipt-text-outline" size={16} color={COLOR.ink2} />
+                  <MaterialCommunityIcons name="receipt" size={16} color={COLOR.ink2} />
                   <Text style={styles.reconcInfoText}>
                     {reconcData.saleCount} venta{reconcData.saleCount !== 1 ? 's' : ''} en efectivo registradas
                   </Text>

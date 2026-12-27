@@ -275,7 +275,7 @@ export default function SalesHistoryScreen({ usernameFilter }: Props) {
         <Text style={styles.error}>{error}</Text>
       ) : shifts.length === 0 ? (
         <View style={styles.empty}>
-          <MaterialCommunityIcons name="receipt-text-outline" size={40} color={COLOR.inkDisabled} />
+          <MaterialCommunityIcons name="receipt" size={40} color={COLOR.inkDisabled} />
           <Text style={styles.emptyText}>
             {usernameFilter ? 'No tenés ventas registradas todavía.' : 'No hay turnos registrados para este local.'}
           </Text>

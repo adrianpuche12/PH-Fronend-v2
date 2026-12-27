@@ -29,7 +29,7 @@ const MENU_ALL: UserMenuItem[] = [
   { key: 'socioDashboard', label: 'Dashboard',   icon: 'view-dashboard-outline', permission: 'DASHBOARD' },
   { key: 'sales',          label: 'Ventas',       icon: 'cart-outline',           permission: 'POS' },
   { key: 'inventory',      label: 'Inventario',   icon: 'package-variant',        permission: ['INVENTORY', 'INVENTORY_READ', 'INVENTORY_WRITE'] },
-  { key: 'salesHistory',   label: 'Mis ventas',   icon: 'receipt-text-outline',   permission: 'SALES_HISTORY' },
+  { key: 'salesHistory',   label: 'Mis ventas',   icon: 'receipt',   permission: 'SALES_HISTORY' },
   { key: 'operaciones',    label: 'Operaciones',  icon: 'clipboard-text-outline' },
 ];
 

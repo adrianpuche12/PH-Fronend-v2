@@ -29,7 +29,7 @@ const SCREEN_TITLE: Record<SidebarScreen, string> = {
 
 const ADMIN_HOME_ITEMS: { key: SidebarScreen; label: string; icon: string }[] = [
   { key: 'dashboard',    label: 'Dashboard',        icon: 'view-dashboard-outline' },
-  { key: 'salesHistory', label: 'Historial ventas',  icon: 'receipt-text-outline' },
+  { key: 'salesHistory', label: 'Historial ventas',  icon: 'receipt' },
   { key: 'inventory',    label: 'Inventario',        icon: 'package-variant' },
   { key: 'users',        label: 'Usuarios',          icon: 'account-multiple-outline' },
   { key: 'operations',   label: 'Operaciones',       icon: 'cog-outline' },
@@ -40,15 +40,29 @@ const ADMIN_HOME_ITEMS: { key: SidebarScreen; label: string; icon: string }[] = 
 const AdminDashboard = () => {
   const { width } = useWindowDimensions();
   const isTabletOrDesktop = width >= BREAKPOINT.tablet;
-  const { appUserRole } = useAuth();
+  const { appUserRole, storeIds, permissions } = useAuth();
   const isRestricted = appUserRole === 'SOCIO' || appUserRole === 'CONTADOR';
-  const homeItems = isRestricted
-    ? ADMIN_HOME_ITEMS.filter(i => {
-        if (i.key === 'users' || i.key === 'stores') return false;
-        if (appUserRole === 'CONTADOR' && (i.key === 'inventory' || i.key === 'dashboard' || i.key === 'salesHistory')) return false;
-        return true;
-      })
-    : ADMIN_HOME_ITEMS;
+
+  const PERM_TO_SCREENS: Record<string, SidebarScreen[]> = {
+    DASHBOARD: ['dashboard'], SALES_HISTORY: ['salesHistory'],
+    INVENTORY: ['inventory'], INVENTORY_READ: ['inventory'], INVENTORY_WRITE: ['inventory'],
+    TRANSACTIONS: ['operations', 'forms'], SALARY_PAYMENTS: ['operations', 'forms'],
+    SUPPLIER_PAYMENTS: ['operations', 'forms'], POS: ['sales'], CATALOG: ['inventory'],
+  };
+
+  const homeItems = (() => {
+    if (!isRestricted) return ADMIN_HOME_ITEMS;
+    let items = ADMIN_HOME_ITEMS.filter(i => {
+      if (i.key === 'users' || i.key === 'stores') return false;
+      if (appUserRole === 'CONTADOR' && (i.key === 'inventory' || i.key === 'dashboard' || i.key === 'salesHistory')) return false;
+      return true;
+    });
+    if (permissions.length > 0) {
+      const allowed = new Set<SidebarScreen>(permissions.flatMap(p => PERM_TO_SCREENS[p] ?? []));
+      items = items.filter(i => allowed.has(i.key));
+    }
+    return items;
+  })();
 
   const [activeScreen, setActiveScreen] = useState<SidebarScreen>('home');
   const [drawerOpen, setDrawerOpen]     = useState(false);
@@ -108,7 +122,7 @@ const AdminDashboard = () => {
           )}
           {activeScreen === 'dashboard'    && appUserRole !== 'CONTADOR' && <DashboardScreen />}
           {activeScreen === 'users'        && !isRestricted && <UsersScreen />}
-          {activeScreen === 'operations'   && <AdminScreen />}
+          {activeScreen === 'operations'   && <AdminScreen allowedStoreIds={storeIds && storeIds.length > 0 ? storeIds : undefined} />}
           {activeScreen === 'forms'        && <DynamicFormScreen />}
           {activeScreen === 'inventory'    && appUserRole !== 'CONTADOR' && <InventoryScreen />}
           {activeScreen === 'stores'       && !isRestricted && <StoresScreen />}

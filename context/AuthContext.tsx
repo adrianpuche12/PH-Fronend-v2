@@ -135,7 +135,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const decoded = jwtDecode<any>(token);
       const currentTime = Date.now() / 1000;
-      return decoded.exp - currentTime < 300;
+      return decoded.exp - currentTime < 60;
     } catch {
       return true;
     }
@@ -159,7 +159,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           refresh_token: refreshToken,
           client_id: 'proyecto-h-client',
         }),
-        { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
+        { headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, timeout: 10000 }
       );
 
       const { access_token, refresh_token, expires_in } = response.data;

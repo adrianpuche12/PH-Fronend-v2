@@ -23,6 +23,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import LogoutButton from '../components/LogoutButton';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { REACT_APP_API_URL } from '../config';
+import { useAuth } from '../context/AuthContext';
 import { format, parseISO } from 'date-fns';
 import ExcelManager from '../components/ExcelManager';
 import { formatCurrency, formatNumber, formatAmountInput, parseFormattedNumber } from '../utils/numberFormat';
@@ -414,6 +415,7 @@ const CompactDateFilters = ({
 };
 
 const AdminScreen = ({ allowedStoreIds }: { allowedStoreIds?: number[] } = {}) => {
+  const { accessToken } = useAuth();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -496,7 +498,9 @@ const AdminScreen = ({ allowedStoreIds }: { allowedStoreIds?: number[] } = {}) =
   // Stores activos — cargados dinámicamente desde /api/v2/stores/active
   const [activeStores, setActiveStores] = useState<{id: number; name: string}[]>([]);
   useEffect(() => {
-    fetch(`${REACT_APP_API_URL}/api/v2/stores/active`)
+    fetch(`${REACT_APP_API_URL}/api/v2/stores/active`, {
+      headers: accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {},
+    })
       .then(r => r.ok ? r.json() : [])
       .then(setActiveStores)
       .catch(() => {});
@@ -551,7 +555,8 @@ const AdminScreen = ({ allowedStoreIds }: { allowedStoreIds?: number[] } = {}) =
       if (storeId) queryParams.push(`storeId=${storeId}`);
       if (queryParams.length > 0) url += `?${queryParams.join('&')}`;
 
-      const response = await fetch(url);
+      const authHeader = accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {};
+      const response = await fetch(url, { headers: authHeader });
       let adminExpensesData: Transaction[] = [];
       if (response.ok) adminExpensesData = await response.json();
       if (allowedStoreIds && allowedStoreIds.length > 0) {
@@ -597,9 +602,10 @@ const AdminScreen = ({ allowedStoreIds }: { allowedStoreIds?: number[] } = {}) =
         : `${REACT_APP_API_URL}/transactions${transDateSuffix}`;
 
       // Fetch + parse JSON completamente en paralelo
+      const authHeader = accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {};
       const [opsRaw, transRaw]: [Transaction[], Transaction[]] = await Promise.all([
-        fetch(urlOperations).then(r => r.ok ? r.json() : []),
-        fetch(urlTransactions).then(r => r.ok ? r.json() : []),
+        fetch(urlOperations, { headers: authHeader }).then(r => r.ok ? r.json() : []),
+        fetch(urlTransactions, { headers: authHeader }).then(r => r.ok ? r.json() : []),
       ]);
 
       const operationsData: Transaction[] = opsRaw.map(op => {

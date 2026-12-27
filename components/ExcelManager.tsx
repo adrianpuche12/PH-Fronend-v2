@@ -16,6 +16,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { exportToExcel, createImportTemplate, importFromExcel, TRANSACTION_LABELS } from '../utils/ExcelUtils';
 import { REACT_APP_API_URL } from '../config';
+import { useAuth } from '../context/AuthContext';
 
 interface ExcelManagerProps {
   visible: boolean;
@@ -30,13 +31,16 @@ const ExcelManager: React.FC<ExcelManagerProps> = ({
   transactions,
   onImportSuccess
 }) => {
+  const { accessToken } = useAuth();
   const [activeStores, setActiveStores] = useState<{id: number; name: string}[]>([]);
   useEffect(() => {
-    fetch(`${REACT_APP_API_URL}/api/v2/stores/active`)
+    fetch(`${REACT_APP_API_URL}/api/v2/stores/active`, {
+      headers: accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {},
+    })
       .then(r => r.ok ? r.json() : [])
       .then(setActiveStores)
       .catch(() => {});
-  }, []);
+  }, [accessToken]);
 
   // Estados para la selección de fechas de exportación
   const [dateRange, setDateRange] = useState<{

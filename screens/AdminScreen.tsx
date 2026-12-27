@@ -497,7 +497,7 @@ const AdminScreen = ({ allowedStoreIds }: { allowedStoreIds?: number[] } = {}) =
   const [activeStores, setActiveStores] = useState<{id: number; name: string}[]>([]);
   useEffect(() => {
     fetch(`${REACT_APP_API_URL}/api/v2/stores/active`)
-      .then(r => r.json())
+      .then(r => r.ok ? r.json() : [])
       .then(setActiveStores)
       .catch(() => {});
   }, []);

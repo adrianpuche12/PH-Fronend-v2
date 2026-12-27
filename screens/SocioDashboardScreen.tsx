@@ -4,6 +4,7 @@ import {
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useFocusEffect } from '@react-navigation/native';
+import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { REACT_APP_API_URL } from '../config';
 import { COLOR, SPACE, RADIUS, FONT_SIZE, FONT_WEIGHT } from '../theme';
@@ -131,10 +132,9 @@ const SocioDashboardScreen = () => {
     setLoading(true);
     setError(false);
     try {
-      const params = storeIds.length > 0 ? `?storeIds=${storeIds.join(',')}` : '';
-      const res = await fetch(`${REACT_APP_API_URL}/api/v2/dashboard${params}`);
-      if (!res.ok) throw new Error('Error del servidor');
-      setDashboard(await res.json());
+      const params = storeIds.length > 0 ? { storeIds: storeIds.join(',') } : {};
+      const res = await axios.get(`${REACT_APP_API_URL}/api/v2/dashboard`, { params });
+      setDashboard(res.data);
     } catch {
       setError(true);
     } finally {

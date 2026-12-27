@@ -21,20 +21,24 @@ interface UserMenuItem {
   key: UserScreen;
   label: string;
   icon: string;
-  permission?: string;
+  permission?: string | string[];
   showWhen?: (ctx: { storeIds: number[] }) => boolean;
 }
 
 const MENU_ALL: UserMenuItem[] = [
-  { key: 'socioDashboard', label: 'Dashboard',   icon: 'view-dashboard-outline', showWhen: ({ storeIds }) => storeIds.length > 0 },
+  { key: 'socioDashboard', label: 'Dashboard',   icon: 'view-dashboard-outline', permission: 'DASHBOARD' },
   { key: 'sales',          label: 'Ventas',       icon: 'cart-outline',           permission: 'POS' },
-  { key: 'inventory',      label: 'Inventario',   icon: 'package-variant',        permission: 'INVENTORY' },
+  { key: 'inventory',      label: 'Inventario',   icon: 'package-variant',        permission: ['INVENTORY', 'INVENTORY_READ', 'INVENTORY_WRITE'] },
   { key: 'salesHistory',   label: 'Mis ventas',   icon: 'receipt-text-outline',   permission: 'SALES_HISTORY' },
   { key: 'operaciones',    label: 'Operaciones',  icon: 'clipboard-text-outline' },
 ];
 
-const hasPermission = (permissions: string[], section?: string) =>
-  !section || permissions.length === 0 || permissions.includes(section);
+const hasPermission = (permissions: string[], section?: string | string[]) => {
+  if (!section) return true;
+  if (permissions.length === 0) return true;
+  if (Array.isArray(section)) return section.some(s => permissions.includes(s));
+  return permissions.includes(section);
+};
 
 // ─── Sidebar del usuario ──────────────────────────────────────────────────────
 

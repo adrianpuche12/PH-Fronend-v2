@@ -594,7 +594,7 @@ const AdminScreen = ({ allowedStoreIds }: { allowedStoreIds?: number[] } = {}) =
 
       const urlTransactions = storeId
         ? `${REACT_APP_API_URL}/api/transactions/store/${storeId}${transDateSuffix}`
-        : `${REACT_APP_API_URL}/transactions${transDateSuffix}`;
+        : `${REACT_APP_API_URL}/api/transactions${transDateSuffix}`;
 
       // Fetch + parse JSON completamente en paralelo
       const [opsRaw, transRaw]: [Transaction[], Transaction[]] = await Promise.all([

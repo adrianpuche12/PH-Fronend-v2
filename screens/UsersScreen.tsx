@@ -78,7 +78,7 @@ const ALL_PERMISSIONS: { key: string; label: string; desc: string; icon: string 
   { key: 'POS',               label: 'Punto de venta',              desc: 'Abrir y cerrar turnos, registrar ventas',              icon: 'cash-register' },
   { key: 'INVENTORY_READ',    label: 'Ver inventario (solo lectura)',desc: 'Consultar stock y movimientos, sin poder modificarlos', icon: 'package-variant-closed' },
   { key: 'INVENTORY_WRITE',   label: 'Modificar inventario',        desc: 'Ajustar stock, ingresar y editar productos',           icon: 'package-variant-remove' },
-  { key: 'SALES_HISTORY',     label: 'Historial de ventas',         desc: 'Consultar turnos y ventas pasadas de los locales',     icon: 'receipt-text-outline' },
+  { key: 'SALES_HISTORY',     label: 'Historial de ventas',         desc: 'Consultar turnos y ventas pasadas de los locales',     icon: 'receipt' },
   { key: 'DASHBOARD',         label: 'Dashboard y estadísticas',    desc: 'Ver resumen de ingresos, egresos y balance general',   icon: 'view-dashboard-outline' },
   { key: 'TRANSACTIONS',      label: 'Transacciones y depósitos',   desc: 'Gestionar operaciones, depósitos bancarios y gastos',  icon: 'bank-transfer' },
   { key: 'SALARY_PAYMENTS',   label: 'Pagos de salarios',           desc: 'Registrar y consultar pagos a empleados',             icon: 'account-cash-outline' },

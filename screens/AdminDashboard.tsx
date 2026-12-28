@@ -120,14 +120,14 @@ const AdminDashboard = () => {
               </View>
             </ScrollView>
           )}
-          {activeScreen === 'dashboard'    && appUserRole !== 'CONTADOR' && <DashboardScreen />}
+          {activeScreen === 'dashboard'    && <DashboardScreen />}
           {activeScreen === 'users'        && !isRestricted && <UsersScreen />}
           {activeScreen === 'operations'   && <AdminScreen allowedStoreIds={storeIds && storeIds.length > 0 ? storeIds : undefined} />}
           {activeScreen === 'forms'        && <DynamicFormScreen />}
-          {activeScreen === 'inventory'    && appUserRole !== 'CONTADOR' && <InventoryScreen />}
+          {activeScreen === 'inventory'    && <InventoryScreen />}
           {activeScreen === 'stores'       && !isRestricted && <StoresScreen />}
           {activeScreen === 'sales'        && <POSScreen />}
-          {activeScreen === 'salesHistory' && appUserRole !== 'CONTADOR' && <SalesHistoryScreen />}
+          {activeScreen === 'salesHistory' && <SalesHistoryScreen />}
         </View>
 
         {/* Drawer solo en mobile */}

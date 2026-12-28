@@ -103,7 +103,6 @@ const buildAdminMenu = (permissions: string[], appUserRole?: string | null): Men
   if (appUserRole === 'SOCIO' || appUserRole === 'CONTADOR') {
     let items = MENU_ADMIN.filter(i => {
       if (i.key === 'users' || i.key === 'stores') return false;
-      if (appUserRole === 'CONTADOR' && (i.key === 'inventory' || i.key === 'dashboard' || i.key === 'salesHistory')) return false;
       return true;
     });
     if (permissions.length > 0) {

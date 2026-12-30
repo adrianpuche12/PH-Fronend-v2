@@ -51,7 +51,7 @@ const AdminDashboard = () => {
   };
 
   const homeItems = (() => {
-    if (!isRestricted) return ADMIN_HOME_ITEMS;
+    if (!isRestricted && permissions.length === 0) return ADMIN_HOME_ITEMS;
     let items = ADMIN_HOME_ITEMS.filter(i => {
       if (i.key === 'users' || i.key === 'stores') return false;
       if (appUserRole === 'CONTADOR' && (i.key === 'inventory' || i.key === 'dashboard' || i.key === 'salesHistory')) return false;

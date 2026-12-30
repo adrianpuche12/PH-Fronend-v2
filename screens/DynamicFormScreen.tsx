@@ -41,7 +41,7 @@ const BACKEND_URL = `${REACT_APP_API_URL}/api/forms`;
 const TRANSACTIONS_URL = `${REACT_APP_API_URL}/transactions`;
 
 const DynamicFormScreen = () => {
-  const { userName, storeId: userStoreId, storeIds: allowedStoreIds, roles, accessToken } = useAuth();
+  const { userName, storeId: userStoreId, storeIds: allowedStoreIds, roles, accessToken, permissions } = useAuth();
   const isAdmin = roles.includes('admin');
   const [activeTab, setActiveTab] = useState<'form' | 'historial'>('form');
 
@@ -1309,7 +1309,16 @@ const DynamicFormScreen = () => {
                 { value: 'supplier-payments',  icon: 'truck-delivery-outline', label: 'Proveedor',            desc: 'Pago a proveedor' },
                 { value: 'salary-payments',    icon: 'account-cash-outline',   label: 'Salario',              desc: 'Pago de salario' },
                 { value: 'gasto-admin',        icon: 'office-building-cog',    label: 'Gasto administrativo', desc: 'Gasto entre locales' },
-              ] as const).filter(op => isAdmin || (op.value !== 'salary-payments' && op.value !== 'gasto-admin')).map(op => (
+              ] as const).filter(op => {
+                if (!isAdmin && op.value === 'gasto-admin') return false;
+                if (permissions.length > 0) {
+                  if (op.value === 'supplier-payments' && !permissions.includes('SUPPLIER_PAYMENTS')) return false;
+                  if (op.value === 'salary-payments'   && !permissions.includes('SALARY_PAYMENTS'))   return false;
+                  if (op.value === 'bank-deposit'      && !permissions.includes('TRANSACTIONS') && !permissions.includes('POS')) return false;
+                  if (op.value === 'transaction'       && !permissions.includes('TRANSACTIONS')) return false;
+                }
+                return true;
+              }).map(op => (
                 <TouchableOpacity
                   key={op.value}
                   style={styles.typeCard}
